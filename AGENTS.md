@@ -1,55 +1,64 @@
-# LingoKit
+# Agent Guidelines
 
-## Context
+<!-- BEGIN THATFACTORY TASK CHECKOUT CONTRACT v1 -->
+## Task checkout
 
-LingoKit is a UI-agnostic Swift package for reusable language-learning exercise models, evaluation contracts, and scoring policies. Read [README.md](README.md) and [ExerciseTypes.mmd](ExerciseTypes.mmd) before changing package scope or exercise taxonomy.
+Before starting a new implementation task, inspect the existing checkout for staged, unstaged, and untracked changes. By default, use that same checkout once it is clean. Create and switch to a task branch based on the current default-branch tip (for example, up-to-date `main` or freshly fetched `origin/main`). Create a linked Git worktree only when the owner explicitly requests one for this task. In that case, create the task branch in the requested worktree and preserve the original checkout.
 
-LingoKit must remain language-agnostic, deterministic, and independent from application UI, Redux, persistence, and product-specific content.
+If the checkout where the work must happen is dirty or another obstruction prevents a clean start, stop work on the task or goal before switching branches or editing files. Identify the affected paths or blocker and ask the owner how to proceed, including whether specific changes may be discarded. Preserve the checkout until the owner answers. Do not stash, commit, carry over, or discard existing changes, or create another checkout to bypass the decision.
+<!-- END THATFACTORY TASK CHECKOUT CONTRACT v1 -->
 
-## Shared guidelines
+## Purpose
 
-Read only the guides relevant to the task:
+This public repository is the versioned source of truth for reusable ThatFactory agent guidance. Keep it generic enough to apply to multiple applications and Swift packages. Product decisions, concrete project paths, and exceptions belong in each consumer repository.
 
-- [Agent workflow](AgentGuidelines/Guidelines/AgentWorkflow.md)
-- [Swift](AgentGuidelines/Guidelines/Swift/Swift.md)
-- [Swift style](AgentGuidelines/Guidelines/Swift/SwiftStyle.md)
-- [Swift format](AgentGuidelines/Guidelines/Swift/SwiftFormat.md)
-- [Unit and integration testing](AgentGuidelines/Guidelines/Testing/UnitTesting.md)
-- [Documentation](AgentGuidelines/Guidelines/Documentation.md)
-- [Logging](AgentGuidelines/Guidelines/Logging.md)
-- [Packages](AgentGuidelines/Guidelines/Packages.md)
-- [CI/CD](AgentGuidelines/Guidelines/CICD.md)
-- [Git repositories and SSH-first cloning](AgentGuidelines/Guidelines/Git/Repositories.md)
-- [GitHub pull requests](AgentGuidelines/Guidelines/GitHub/PullRequests.md)
-- [Xcode MCP](AgentGuidelines/Guidelines/Xcode/MCP.md)
-- [Xcode security audits](AgentGuidelines/Guidelines/Xcode/Security.md)
+## Sources of truth
 
-Redux, SwiftUI, and application-localization guidance do not apply unless a future target explicitly adopts those concerns.
+- Use official Apple documentation for Apple APIs and Xcode behavior.
+- Distill durable policy from Xcode-provided skills; do not copy exported Apple skills into this repository.
+- Do not include private company information, credentials, personal absolute paths, or consumer-specific implementation details.
+- When shared and consumer guidance differ, the consumer's nearest applicable `AGENTS.md` is the explicit specialization.
+- Before changing this repository, verify that the consumer's checked-in guidelines version is current where applicable.
 
-## Physical folder map
+## Documentation changes
 
-| Role | Physical folder |
-|---|---|
-| Package sources | `Sources/LingoKit/` |
-| Exercise implementations | `Sources/LingoKit/<ExerciseType>/` |
-| DocC catalog | `Sources/LingoKit/LingoKit.docc/` |
-| Unit tests | `Tests/LingoKitTests/` |
+- Keep each rule in the narrowest relevant guide and link to it rather than duplicating it.
+- Use physical folder terminology for Xcode projects. Do not call filesystem folders Xcode groups.
+- Keep examples generic and concise.
+- Use relative Markdown links inside this repository.
+- Update `README.md` when adding, moving, or removing a guide.
+- Keep the README guideline catalog sorted alphabetically by link label.
+- Update `CHANGELOG.md` and `VERSION` for a release.
+- When releasing a new version, update the version in both the README installation command and the README consumer-update command. Keep both commands aligned with the new release, for example:
 
-## Stack
+  ```sh
+  git subtree add \
+    --prefix=AgentGuidelines \
+    https://github.com/thatfactory/agent-guidelines.git \
+    <version> \
+    --squash
 
-- Use Swift 6.4 with Xcode 27 and the platform versions declared in `Package.swift`.
-- Package and test targets use SwiftPM's default concurrency settings; no repository-specific default actor isolation, infer-isolated-conformance, or `nonisolated(nonsending)` settings are declared.
+  git subtree pull \
+    --prefix=AgentGuidelines \
+    https://github.com/thatfactory/agent-guidelines.git \
+    <version> \
+    --squash
+  ```
 
-## Package specialization
+## Repository scripts
 
-- Organize public exercise engines by exercise type rather than learning modality.
-- Expose the package through the `LingoKit` product and umbrella import.
-- Keep scoring and evaluation deterministic and directly testable.
-- Prefer stable minimal APIs that allow host applications to supply content, context, UI, persistence, and progression policy.
-- Preserve compatibility deliberately when extending scoring with time, streak, or difficulty inputs.
-- Use logging subsystem `com.thatfactory.lingokit`, category `evaluation`, and canonical package emoji `📚`.
+- Write new repository-owned executable scripts in Swift using the standard library and Foundation.
+- `Scripts/swift_format.sh` is the sole retained shell-script exception because it is the existing command wrapper around Xcode's `swift-format`; do not use it as precedent for new shell automation.
+- Do not add Python, Ruby, JavaScript, or other scripting-language runtimes for repository automation.
 
-<!-- THATFACTORY CODEX REVIEW POLICY profile=full revision=1 source=1c957669005eea010131c53f0a4146db2ccf7859 -->
+## Implementation flow
+
+1. Read the applicable repository instructions and inspect the working tree. Make a focused change, review the diff, and run the relevant local checks.
+2. For pull requests, follow the managed Pull Request Lifecycle below. Merge and publish only within the task or standing repository authorization and after the applicable checks pass.
+3. After a merge, verify the merge commit and post-merge CI. For a direct push, verify that the intended commit reached the remote default branch. When the task includes a release, verify publication on the applicable registry or release channel.
+4. Before closing the task, return the original checkout to the default branch, fast-forward it from its upstream, and prune stale remote-tracking refs. Remove only task branches confirmed merged. For a squash merge, verify that the local branch tip matches the final head of the merged PR. Confirm remote branch removal when GitHub is configured to delete merged branches. Preserve unrelated work. If the checkout is dirty, another worktree uses the branch, or the default branch cannot fast-forward, stop the affected cleanup and report the blocker.
+
+<!-- THATFACTORY CODEX REVIEW POLICY profile=central revision=2 source=local -->
 <!-- BEGIN THATFACTORY CODE REVIEW CONTRACT v3 -->
 ## Code Review Rules
 
@@ -60,58 +69,50 @@ For each finding, state severity, preconditions, execution path, impact, evidenc
 A follow-up review covers unresolved P0/P1 findings, changes since the previous reviewed commit, and directly affected code. Do not restart a full review of unchanged code. New follow-up findings must be P0/P1 defects introduced by remediation or genuinely hidden by the previous blocker.
 <!-- END THATFACTORY CODE REVIEW CONTRACT v3 -->
 
-<!-- BEGIN THATFACTORY PR LIFECYCLE CONTRACT v1 -->
+<!-- BEGIN THATFACTORY PR LIFECYCLE CONTRACT v2 -->
 ## Pull Request Lifecycle
 
-Finish implementation, inspect the diff, and run relevant local validation before opening a ready-for-review PR. Drafts are for incomplete preparation; mark ready before waiting for automatic review. Keep the review head stable while the initial review runs. One automatic Codex review is the initial review; never duplicate it with a manual request or repeatedly toggle draft/ready state.
+Finish implementation, inspect the diff, and run relevant local validation before opening a ready-for-review PR. Use drafts for incomplete preparation. Keep the review head stable while the initial review runs. Select the initial Codex review method using `git rev-parse --show-object-format`. Use local Codex `/review` for SHA-256 repositories and the hosted review workflow for SHA-1 repositories.
 
-Establish review configuration from repository-specific evidence. Verify the bot, PR, review round, and reviewed commit using PR/request-comment reactions, review submissions, inline threads, and checks. Eyes means processing, not approval; a thumbs-up means no suggestions only for its verified review round. Historical reactions, missing comments, and elapsed time never certify a newer head. Monitor at most five minutes total with bounded, non-accelerating polls; timeout leaves a required gate unresolved and never authorizes merge.
+For local review, use a clean checkout at the exact PR head. Fetch the PR's target branch from the base repository, verify its tip against the PR base, and run `/review` against that branch or `codex review --base <fetched-base-ref>` to cover the full PR diff. Verify the reviewed commits and record the method, full base and head commit IDs, outcome, and P0/P1 dispositions in the PR. A completed local review satisfies the Codex review step. Missing, failed, or stale review evidence leaves the step pending. Use the existing remediation rules when the base or head changes.
 
-Batch accepted P0/P1 fixes, verify them locally, rerun affected checks, and disposition and resolve every review thread. A completed initial review plus an explicitly recorded, locally verified remediation-only delta can satisfy the review gate; do not claim Codex reviewed the newer head. New unrelated scope belongs in another PR. Request at most one delta-scoped verification only when the owner explicitly authorizes it. Do not request reviews after every fix or casually mention the bot to start extra work. Separate Security Review is manual and requires explicit owner instruction.
+For hosted review, establish configuration from repository-specific evidence and mark the PR ready before waiting. Use one automatic review as the initial review. Avoid duplicate manual requests or repeated draft/ready toggles. Verify the bot, PR, review round, and reviewed commit using PR/request-comment reactions, review submissions, inline threads, and checks. Eyes means processing. A thumbs-up means no suggestions only for its verified review round. Historical reactions, missing comments, and elapsed time never certify a newer head. Monitor at most five minutes total with bounded, non-accelerating polls. Timeout leaves a required gate unresolved.
+
+Batch accepted P0/P1 fixes, verify them locally, rerun affected checks, and disposition and resolve every review thread. A completed initial review plus an explicitly recorded, locally verified remediation-only delta can satisfy the review gate. Keep the review record tied to the actual reviewed head. New unrelated scope belongs in another PR. Request at most one delta-scoped verification only when the owner explicitly authorizes it. Do not request reviews after every fix or casually mention the bot to start extra work. Separate Security Review is manual and requires explicit owner instruction.
 
 Before merge, rerun the latest published review-policy check, confirm no required review is pending, no unresolved P0/P1 blocker remains, every thread is dispositioned and resolved, required checks pass on the current head, and existing human approval or merge authorization is satisfied. A bot thumbs-up is not a substitute for required GitHub approval. Opening a PR does not authorize merging it.
-<!-- END THATFACTORY PR LIFECYCLE CONTRACT v1 -->
+<!-- END THATFACTORY PR LIFECYCLE CONTRACT v2 -->
 
-## Codex review scope
+## Validation
 
-For consumer pull requests, do not substantively review `AgentGuidelines/**` after exact tagged-tree provenance has been verified. Verify its `VERSION`, compare its tree with the matching central tag, and verify the required `.gitattributes` rule. If provenance does not match exactly, review the subtree contents and stop the merge. Report substantive guideline feedback against the central `agent-guidelines` pull request.
+Run:
 
-<!-- BEGIN THATFACTORY RUNTIME OBSERVABILITY CONTRACT v1 -->
-## Runtime Observability
+```sh
+Scripts/validate_ci_runners.swift
+Scripts/validate_guidelines.swift
+Tests/run_tests.swift
+Tests/run_review_policy_tests.swift
+Tests/run_git_format_tests.swift
+Scripts/sync_codex_review_policy.swift check --local-source . --profile central
+```
 
-Treat privacy-safe runtime observability as part of implementing or changing stateful, asynchronous, fallible, or lifecycle-oriented behavior. Identify the meaningful success, failure, cancellation, recovery, and state-transition boundaries before handoff, and emit concise AppLogger events owned by the artifact that implements them. Dependency declaration or target linkage alone does not satisfy this requirement.
+Fix every validation failure before releasing a version.
 
-Every ThatFactory package log starts with its canonical emoji and uses its own stable subsystem. Never log credentials, account or record identifiers, share URLs, captured content, images, or other user-generated values as public metadata. Keep pure values and utilities silent when they have no meaningful diagnostic event; record that deliberate decision in the implementation handoff instead of adding initializer or property-access noise. Follow [Logging](AgentGuidelines/Guidelines/Logging.md) for ownership, privacy, severity, message design, and tests.
-<!-- END THATFACTORY RUNTIME OBSERVABILITY CONTRACT v1 -->
+## Consumer pull-request review scope
 
-<!-- BEGIN THATFACTORY EXTERNAL DEPENDENCY CONTRACT v2 -->
-## External Dependency Policy
+When reviewing a consumer pull request, exclude `AgentGuidelines/**` from substantive review after verifying exact tagged-tree provenance at the PR head. Follow the [same-format release verification](Guidelines/GitHub/PullRequests.md#consumer-subtree-review-scope) for the committed `VERSION`, subtree tree, and `.gitattributes` rule. If provenance cannot be verified, review the subtree contents and stop the merge. Report substantive guideline feedback against the central `agent-guidelines` pull request.
 
-Do not introduce third-party source or binary dependencies into ThatFactory applications, games, or reusable packages during normal development. Prefer Apple platform APIs, the Swift standard library, code owned by the current repository, or focused ThatFactory-owned packages. If reusable capability is missing, implement it natively at the appropriate boundary and consider extracting it into a first-party package instead of selecting an external library.
+## Releases
 
-A third-party dependency may be added, or expanded to a new target or runtime role, only under an explicit standing approval in these guidelines or with explicit repository-owner approval for that specific use before modifying the dependency graph. Convenience, reduced implementation effort, popularity, or an agent's preference for an existing library are not sufficient justification. Do not make an external library acceptable merely by hiding it behind a first-party wrapper.
+- Use semantic versioning.
+- Create a Git tag and GitHub release matching `VERSION`.
+- Consumer repositories adopt releases deliberately through Git subtree updates.
+- Follow [the pull-request review workflow](Guidelines/GitHub/PullRequests.md) before merging any release change.
 
-Document every approved exception in durable repository documentation in the same change. Record the dependency and source, purpose and target scope, why a native or first-party implementation is not appropriate, relevant license, security, and maintenance considerations, and the approval context. Merely mentioning or using the dependency in an execution plan, pull-request description, or transient chat is not approval. Regardless of where explicit approval occurs, reflect the exception in durable repository documentation.
+## Repository review configuration
 
-Apple system frameworks and the Swift standard library are not third-party dependencies. ThatFactory-owned packages are first-party dependencies. Tooling explicitly required by the shared guidelines is allowed only for its documented tooling role and must not be linked into or shipped with product runtime targets unless separately approved and documented.
+Automatic Codex PR review is enabled. Use all PR authors and the opening/ready trigger, keep exhaustive review off, and keep separate Security Review manual. Apply the managed lifecycle and [review-policy integration](ReviewPolicy/README.md).
 
-Follow [Networking](AgentGuidelines/Guidelines/Networking.md) for Apple-native networking and typed HTTP. Its narrow standing approval for Apple's `swift-http-types` applies only to the documented HTTPTypes and HTTPTypesFoundation runtime role; it does not approve other Apple open-source packages or unrelated roles. Use the guide's normal dependency documentation for that role instead of requesting a separate consumer exception.
+## CI runner trust boundary
 
-Follow [Development workflow](AgentGuidelines/Guidelines/Development.md) for the detailed policy.
-<!-- END THATFACTORY EXTERNAL DEPENDENCY CONTRACT v2 -->
-
-<!-- BEGIN THATFACTORY DOCUMENTATION MAINTENANCE CONTRACT v1 -->
-## Documentation Maintenance
-
-Treat documentation as part of implementation, not optional follow-up. At the start of implementation, identify code-level or project-level documentation likely to describe the affected behavior; before handoff, reconcile that documentation with the final implementation.
-
-Update documentation when a change alters durable or core feature behavior or another documented contract. Regardless of change size, if the implementation makes existing documentation inaccurate, incomplete, misleading, or obsolete, update or remove that documentation in the same change.
-
-Do not create documentation churn for incidental implementation details that are not durable and do not affect an existing documented claim. Follow [Documentation](AgentGuidelines/Guidelines/Documentation.md) for detailed scope and the completion checklist.
-<!-- END THATFACTORY DOCUMENTATION MAINTENANCE CONTRACT v1 -->
-
-
-
-## Codex review configuration
-
-Automatic Codex PR review is enabled. Use all PR authors and the opening/ready trigger, keep exhaustive review off, and keep separate Security Review manual. Apply the managed lifecycle; do not request a duplicate manual review. The policy-validation hosting check is required for merge.
+Trusted pushes to this repository's branches produce the `Review policy` check for the exact PR head and for `main`. Release validation runs on trusted tag pushes. Use `[self-hosted, macOS, ARM64]` for these jobs. Keep GitHub approval required for all external contributors. Review a proposed fork change before bringing it onto a maintainer-controlled branch for validation. Never approve execution of fork workflows on persistent runners.
